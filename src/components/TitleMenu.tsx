@@ -181,7 +181,7 @@ export function TitleMenu({
             ))}
           </div>
 
-          <div className="grid grid-cols-1 gap-2 border-t border-white/10 pt-4 sm:grid-cols-3">
+          <div className="title-howto-grid gap-2 border-t border-white/10 pt-4">
             <div className="rounded-xl border border-white/10 bg-[#0b1228]/75 p-3">
               <span className="mb-2 flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-300/15 text-xs font-bold text-indigo-200">1</span>
               <h3 className="text-xs font-bold text-white">Flip two cards</h3>
