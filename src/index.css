@@ -792,3 +792,23 @@ body {
   .dancer-body { transform: rotate(-7deg); }
   .dance-spark { opacity: 0.75; }
 }
+
+
+/* Extra character polish for the anime victory dancer. */
+.anime-ponytail {
+  transform-box: fill-box;
+  transform-origin: 8% 20%;
+  animation: anime-hair-sway 1.65s ease-in-out 120ms both;
+}
+
+@keyframes anime-hair-sway {
+  0%, 100% { transform: rotate(0); }
+  18% { transform: rotate(13deg); }
+  38% { transform: rotate(-10deg); }
+  58% { transform: rotate(16deg); }
+  80% { transform: rotate(-7deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anime-ponytail { animation: none; }
+}
