@@ -597,3 +597,209 @@ body {
     text-align: center;
   }
 }
+
+
+/* ── Surprise victory breakdance ──────────────────────────────────
+   Mounted only with the victory summary, so it plays once per win.
+   Decorative SVG is hidden from assistive technology.
+   ─────────────────────────────────────────────────────────────── */
+.win-dance-stage {
+  position: relative;
+  display: flex;
+  min-height: 10.5rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin: -0.35rem -0.35rem 1.15rem;
+  border: 1px solid rgba(130, 148, 231, 0.2);
+  border-radius: 1.15rem;
+  background:
+    radial-gradient(ellipse at 50% 85%, rgba(129, 113, 224, 0.2), transparent 62%),
+    linear-gradient(135deg, rgba(225, 233, 255, 0.92), rgba(244, 239, 255, 0.78));
+}
+
+.win-dance-stage::before,
+.win-dance-stage::after {
+  position: absolute;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 2px;
+  content: "";
+  background: #8b9cff;
+  opacity: 0;
+  animation: dance-confetti 1.35s ease-out 180ms both;
+}
+
+.win-dance-stage::before {
+  top: 1.25rem;
+  left: 18%;
+  box-shadow:
+    2.4rem 2.2rem 0 #f2bd67,
+    5.2rem -0.35rem 0 #9a82e8,
+    9.2rem 2rem 0 #76cbb8;
+}
+
+.win-dance-stage::after {
+  top: 1.7rem;
+  right: 19%;
+  background: #f2bd67;
+  animation-delay: 320ms;
+  box-shadow:
+    -2.6rem 2.2rem 0 #8c9cff,
+    -5.5rem -0.25rem 0 #76cbb8,
+    -8.5rem 2rem 0 #a78be8;
+}
+
+.win-dance-label {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.25rem;
+  color: #5965a8;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.win-dancer {
+  position: relative;
+  z-index: 1;
+  width: min(12rem, 58%);
+  height: 7rem;
+  overflow: visible;
+}
+
+.dancer-body {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: breakdance-body 1.65s cubic-bezier(0.22, 0.75, 0.25, 1) 120ms both;
+}
+
+.dancer-arm,
+.dancer-leg {
+  transform-box: fill-box;
+}
+
+.dancer-arm-left {
+  transform-origin: 90% 15%;
+  animation: breakdance-arm-left 1.65s ease-in-out 120ms both;
+}
+
+.dancer-arm-right {
+  transform-origin: 10% 15%;
+  animation: breakdance-arm-right 1.65s ease-in-out 120ms both;
+}
+
+.dancer-leg-left {
+  transform-origin: 88% 8%;
+  animation: breakdance-leg-left 1.65s ease-in-out 120ms both;
+}
+
+.dancer-leg-right {
+  transform-origin: 12% 8%;
+  animation: breakdance-leg-right 1.65s ease-in-out 120ms both;
+}
+
+.dancer-shadow {
+  fill: rgba(67, 73, 133, 0.15);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breakdance-shadow 1.65s ease-in-out 120ms both;
+}
+
+.dance-spark {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dance-sparkle 900ms ease-out 650ms both;
+}
+
+.dance-spark-two {
+  animation-delay: 820ms;
+}
+
+.win-dance-caption {
+  position: relative;
+  z-index: 1;
+  margin: -0.15rem 0 0.7rem;
+  color: #6b6599;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+
+@keyframes breakdance-body {
+  0% { transform: translateY(0) rotate(0) scale(1); }
+  14% { transform: translateY(-9px) rotate(-13deg) scale(1.04); }
+  30% { transform: translateY(2px) rotate(15deg) scale(0.97); }
+  46% { transform: translateY(-12px) rotate(-20deg) scale(1.04); }
+  62% { transform: translateY(1px) rotate(18deg) scale(0.98); }
+  78% { transform: translateY(-7px) rotate(-9deg) scale(1.02); }
+  90% { transform: translateY(0) rotate(7deg) scale(1); }
+  100% { transform: translateY(0) rotate(0) scale(1); }
+}
+
+@keyframes breakdance-arm-left {
+  0%, 100% { transform: rotate(0); }
+  18% { transform: rotate(48deg); }
+  38% { transform: rotate(-34deg); }
+  58% { transform: rotate(56deg); }
+  78% { transform: rotate(-24deg); }
+}
+
+@keyframes breakdance-arm-right {
+  0%, 100% { transform: rotate(0); }
+  18% { transform: rotate(-52deg); }
+  38% { transform: rotate(32deg); }
+  58% { transform: rotate(-58deg); }
+  78% { transform: rotate(22deg); }
+}
+
+@keyframes breakdance-leg-left {
+  0%, 100% { transform: rotate(0); }
+  22% { transform: rotate(-30deg); }
+  43% { transform: rotate(22deg); }
+  66% { transform: rotate(-38deg); }
+  84% { transform: rotate(12deg); }
+}
+
+@keyframes breakdance-leg-right {
+  0%, 100% { transform: rotate(0); }
+  22% { transform: rotate(25deg); }
+  43% { transform: rotate(-32deg); }
+  66% { transform: rotate(28deg); }
+  84% { transform: rotate(-10deg); }
+}
+
+@keyframes breakdance-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.9; }
+  25%, 55% { transform: scaleX(0.72); opacity: 0.45; }
+  42%, 75% { transform: scaleX(1.12); opacity: 1; }
+}
+
+@keyframes dance-confetti {
+  0% { opacity: 0; transform: translateY(-0.5rem) rotate(0); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(2.6rem) rotate(140deg); }
+}
+
+@keyframes dance-sparkle {
+  0% { opacity: 0; transform: scale(0.35) rotate(-25deg); }
+  35% { opacity: 1; transform: scale(1.15) rotate(18deg); }
+  100% { opacity: 0; transform: scale(0.75) rotate(55deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dancer-body,
+  .dancer-arm,
+  .dancer-leg,
+  .dancer-shadow,
+  .dance-spark,
+  .win-dance-stage::before,
+  .win-dance-stage::after {
+    animation: none;
+  }
+
+  .dancer-body { transform: rotate(-7deg); }
+  .dance-spark { opacity: 0.75; }
+}
