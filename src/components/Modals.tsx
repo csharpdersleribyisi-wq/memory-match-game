@@ -41,81 +41,92 @@ export function VictoryModal({
       <div className="w-full max-w-md rounded-2xl bg-[#FAF6EB] p-6 sm:p-7 text-[#1C1917] shadow-2xl ring-1 ring-black/15">
         <div className="win-dance-stage" aria-hidden="true">
           <span className="win-dance-label">VICTORY GROOVE</span>
-          <svg className="win-dancer" viewBox="0 0 240 190" role="presentation">
+          <svg className="win-dancer" viewBox="0 0 300 230" role="presentation">
             <defs>
               <linearGradient id="animeHair" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#d9c8ff" />
-                <stop offset="48%" stopColor="#8b79e8" />
-                <stop offset="100%" stopColor="#5145a8" />
+                <stop offset="0" stopColor="#f2dcff"/><stop offset=".28" stopColor="#b19af8"/>
+                <stop offset=".68" stopColor="#7561ce"/><stop offset="1" stopColor="#39306f"/>
+              </linearGradient>
+              <linearGradient id="animeSkin" x1=".15" y1="0" x2=".8" y2="1">
+                <stop offset="0" stopColor="#fff0df"/><stop offset=".55" stopColor="#f3c6ad"/><stop offset="1" stopColor="#d99583"/>
               </linearGradient>
               <linearGradient id="animeJacket" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#9de7ed" />
-                <stop offset="100%" stopColor="#6579d9" />
+                <stop offset="0" stopColor="#d0fbff"/><stop offset=".42" stopColor="#82c9df"/><stop offset="1" stopColor="#5262ad"/>
               </linearGradient>
-              <linearGradient id="animeSkin" x1="0" y1="0" x2="0.8" y2="1">
-                <stop offset="0%" stopColor="#ffe0c9" />
-                <stop offset="100%" stopColor="#eaa98f" />
+              <linearGradient id="animePants" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#454a7e"/><stop offset="1" stopColor="#202747"/>
               </linearGradient>
-              <filter id="animeShadow" x="-40%" y="-40%" width="180%" height="180%">
-                <feGaussianBlur stdDeviation="3" />
+              <radialGradient id="animeCheek"><stop stopColor="#f08e9f" stopOpacity=".55"/><stop offset="1" stopColor="#f08e9f" stopOpacity="0"/></radialGradient>
+              <filter id="characterGlow" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="5"/>
               </filter>
             </defs>
-            <ellipse className="dancer-shadow" cx="120" cy="169" rx="48" ry="8" />
+            <ellipse className="dancer-shadow" cx="150" cy="207" rx="66" ry="10" fill="#6b70a8" opacity=".2"/>
+            <ellipse cx="150" cy="202" rx="84" ry="5" fill="#fff" opacity=".18"/>
             <g className="dancer-body">
               <g className="anime-ponytail">
-                <path d="M139 48 Q177 36 179 73 Q177 101 151 105 Q169 78 139 70Z" fill="url(#animeHair)" stroke="#5145a8" strokeWidth="2.5" />
-                <path d="M151 52 Q166 51 169 68" fill="none" stroke="#eee8ff" strokeWidth="3" strokeLinecap="round" opacity=".75" />
+                <path d="M171 51 C214 31 231 69 218 111 C211 135 190 147 175 139 C196 115 197 86 171 73Z" fill="url(#animeHair)" stroke="#45377f" strokeWidth="2"/>
+                <path d="M184 59 C207 61 212 82 203 105 C198 118 190 127 183 130" fill="none" stroke="#e6d9ff" strokeWidth="3" opacity=".75"/>
+                <path d="M194 65 C207 82 201 107 190 119" fill="none" stroke="#7463c8" strokeWidth="2"/>
               </g>
               <g className="anime-leg dancer-leg dancer-leg-left">
-                <path d="M103 126 Q91 143 78 155 L63 159" fill="none" stroke="#e8b39d" strokeWidth="13" strokeLinecap="round" />
-                <path d="M103 126 Q91 143 78 155 L63 159" fill="none" stroke="#f8d0b8" strokeWidth="7" strokeLinecap="round" />
-                <path d="M61 156 Q46 154 42 163 Q48 170 69 167 L79 163" fill="#f7f7ff" stroke="#5362b7" strokeWidth="2.5" />
-                <path d="M47 163 L68 164" stroke="#9ba9ed" strokeWidth="2" />
+                <path d="M127 145 C116 160 103 175 88 184 L70 188" fill="none" stroke="#273052" strokeWidth="23" strokeLinecap="round"/>
+                <path d="M127 145 C116 160 103 175 88 184 L70 188" fill="none" stroke="url(#animePants)" strokeWidth="19" strokeLinecap="round"/>
+                <path d="M76 179 C62 177 48 182 46 192 C52 199 73 198 89 192 L94 184Z" fill="#f5f4ff" stroke="#434d91" strokeWidth="2.5"/>
+                <path d="M51 191 Q68 187 84 190 M61 196 L82 193" fill="none" stroke="#9ba9ed" strokeWidth="2"/>
               </g>
               <g className="anime-leg dancer-leg dancer-leg-right">
-                <path d="M133 126 Q148 137 158 149 L174 145" fill="none" stroke="#e8b39d" strokeWidth="13" strokeLinecap="round" />
-                <path d="M133 126 Q148 137 158 149 L174 145" fill="none" stroke="#f8d0b8" strokeWidth="7" strokeLinecap="round" />
-                <path d="M171 140 Q187 136 193 145 Q190 154 169 154 L158 151" fill="#f7f7ff" stroke="#5362b7" strokeWidth="2.5" />
-                <path d="M174 148 L191 147" stroke="#9ba9ed" strokeWidth="2" />
+                <path d="M163 145 C176 160 190 169 205 176 L224 171" fill="none" stroke="#273052" strokeWidth="23" strokeLinecap="round"/>
+                <path d="M163 145 C176 160 190 169 205 176 L224 171" fill="none" stroke="url(#animePants)" strokeWidth="19" strokeLinecap="round"/>
+                <path d="M218 164 C235 158 251 164 253 174 C247 183 227 185 208 180 L204 174Z" fill="#f5f4ff" stroke="#434d91" strokeWidth="2.5"/>
+                <path d="M216 174 Q234 168 248 173 M220 180 L242 176" fill="none" stroke="#9ba9ed" strokeWidth="2"/>
               </g>
-              <path d="M99 112 Q117 105 140 114 L143 133 Q120 143 96 132Z" fill="#f3f0ff" stroke="#5145a8" strokeWidth="2.5" />
-              <path d="M104 119 L137 122 L134 137 L106 134Z" fill="#8c77e8" opacity=".85" />
-              <path d="M101 76 Q119 67 140 77 L150 119 Q122 135 91 119Z" fill="url(#animeJacket)" stroke="#4e5fae" strokeWidth="3" />
-              <path d="M119 78 L120 126 M136 82 L144 111" fill="none" stroke="#d9faff" strokeWidth="2.5" opacity=".8" />
-              <path d="M99 85 Q86 92 82 110 L92 117 L105 99" fill="none" stroke="#5362b7" strokeWidth="7" opacity=".65" />
-              <path d="M106 82 Q120 91 135 82" fill="none" stroke="#e9faff" strokeWidth="3" />
+              <path d="M125 132 C139 124 162 125 176 136 L178 155 C162 163 136 161 119 151Z" fill="#eeeaff" stroke="#4d548e" strokeWidth="2.5"/>
+              <path d="M128 141 Q150 148 173 140 L172 155 Q150 162 125 152Z" fill="#8274ce"/>
+              <path d="M121 86 C137 76 165 77 181 91 L190 139 C169 155 132 155 111 137Z" fill="url(#animeJacket)" stroke="#46538f" strokeWidth="3"/>
+              <path d="M149 85 L150 149 M169 88 L180 133" fill="none" stroke="#f0ffff" strokeWidth="2.5" opacity=".85"/>
+              <path d="M132 91 Q149 102 170 91" fill="none" stroke="#f7ffff" strokeWidth="3"/>
+              <path d="M116 111 L128 118 M178 112 L187 119" stroke="#e8fbff" strokeWidth="2" opacity=".8"/>
+              <path d="M144 103 L155 111 L149 119 L139 110Z" fill="#f7d78a" stroke="#7d6dbd" strokeWidth="1.5"/>
               <g className="dancer-arm dancer-arm-left">
-                <path d="M101 84 Q81 72 68 48" fill="none" stroke="#f0b99f" strokeWidth="13" strokeLinecap="round" />
-                <path d="M101 84 Q81 72 68 48" fill="none" stroke="#ffe0c9" strokeWidth="7" strokeLinecap="round" />
-                <path d="M64 49 Q54 37 50 27" fill="none" stroke="url(#animeJacket)" strokeWidth="14" strokeLinecap="round" />
-                <path d="M50 27 Q43 17 47 12 Q55 9 60 18 L65 28" fill="url(#animeSkin)" stroke="#d28f83" strokeWidth="1.5" />
-                <path d="M48 13 L42 7 M53 12 L51 4 M58 16 L62 9" stroke="#eeb9a5" strokeWidth="2" strokeLinecap="round" />
+                <path d="M123 96 C103 87 88 69 79 48" fill="none" stroke="#d99d8d" strokeWidth="17" strokeLinecap="round"/>
+                <path d="M123 96 C103 87 88 69 79 48" fill="none" stroke="url(#animeSkin)" strokeWidth="12" strokeLinecap="round"/>
+                <path d="M79 53 C69 39 65 27 60 17" fill="none" stroke="url(#animeJacket)" strokeWidth="17" strokeLinecap="round"/>
+                <path d="M60 19 C51 9 53 2 59 1 C66 2 71 13 74 22" fill="url(#animeSkin)" stroke="#ce9585" strokeWidth="1.5"/>
+                <path d="M57 3 L53 -3 M63 3 L63 -5 M69 8 L74 1" stroke="#e9b6a5" strokeWidth="2.2" strokeLinecap="round"/>
+                <path d="M70 40 L82 35" stroke="#e8fbff" strokeWidth="3" opacity=".8"/>
               </g>
               <g className="dancer-arm dancer-arm-right">
-                <path d="M139 84 Q160 73 171 48" fill="none" stroke="#f0b99f" strokeWidth="13" strokeLinecap="round" />
-                <path d="M139 84 Q160 73 171 48" fill="none" stroke="#ffe0c9" strokeWidth="7" strokeLinecap="round" />
-                <path d="M171 49 Q181 35 185 24" fill="none" stroke="url(#animeJacket)" strokeWidth="14" strokeLinecap="round" />
-                <path d="M184 25 Q188 12 196 13 Q202 17 197 25 L190 34" fill="url(#animeSkin)" stroke="#d28f83" strokeWidth="1.5" />
-                <path d="M196 14 L202 8 M190 13 L190 5 M185 17 L180 10" stroke="#eeb9a5" strokeWidth="2" strokeLinecap="round" />
+                <path d="M179 96 C199 84 212 67 222 47" fill="none" stroke="#d99d8d" strokeWidth="17" strokeLinecap="round"/>
+                <path d="M179 96 C199 84 212 67 222 47" fill="none" stroke="url(#animeSkin)" strokeWidth="12" strokeLinecap="round"/>
+                <path d="M222 51 C232 37 238 25 242 14" fill="none" stroke="url(#animeJacket)" strokeWidth="17" strokeLinecap="round"/>
+                <path d="M242 16 C248 4 256 1 260 7 C262 14 252 24 247 30" fill="url(#animeSkin)" stroke="#ce9585" strokeWidth="1.5"/>
+                <path d="M255 5 L261 -1 M249 5 L251 -3 M243 11 L239 3" stroke="#e9b6a5" strokeWidth="2.2" strokeLinecap="round"/>
+                <path d="M215 39 L226 44" stroke="#e8fbff" strokeWidth="3" opacity=".8"/>
               </g>
-              <path d="M100 37 Q100 13 122 12 Q148 12 151 39 L147 67 Q137 83 117 78 Q99 69 100 37Z" fill="url(#animeSkin)" stroke="#c9877e" strokeWidth="2" />
-              <path d="M98 43 Q91 13 119 7 Q151 3 158 34 Q158 51 148 61 L145 37 Q133 34 124 22 Q116 39 100 44Z" fill="url(#animeHair)" stroke="#5145a8" strokeWidth="2.5" />
-              <path d="M101 37 Q111 43 121 27 Q131 43 145 39 L145 54 Q137 43 128 42 Q117 51 103 48Z" fill="url(#animeHair)" />
-              <path d="M105 45 Q111 39 117 45 M132 45 Q138 39 144 45" fill="none" stroke="#493f8f" strokeWidth="2" strokeLinecap="round" />
-              <ellipse cx="113" cy="50" rx="4.2" ry="6" fill="#5145a8" />
-              <ellipse cx="137" cy="50" rx="4.2" ry="6" fill="#5145a8" />
-              <ellipse cx="114" cy="48" rx="1.5" ry="2.2" fill="#fff" />
-              <ellipse cx="138" cy="48" rx="1.5" ry="2.2" fill="#fff" />
-              <path d="M120 62 Q126 67 132 62" fill="none" stroke="#b65e75" strokeWidth="2" strokeLinecap="round" />
-              <path d="M104 58 Q109 62 115 59 M135 59 Q142 62 147 57" fill="none" stroke="#e79b9c" strokeWidth="2.5" strokeLinecap="round" opacity=".8" />
-              <path d="M101 32 Q90 39 94 59 Q96 75 108 81 Q98 61 105 49Z" fill="url(#animeHair)" />
-              <path d="M146 29 Q163 42 154 67 Q150 77 140 81 Q151 60 144 47Z" fill="url(#animeHair)" />
-              <path d="M108 17 Q123 7 141 19" fill="none" stroke="#f4efff" strokeWidth="3" strokeLinecap="round" opacity=".75" />
-              <path d="M149 24 L157 19 L158 29Z" fill="#ffd477" stroke="#9c73d5" strokeWidth="1.5" />
-              <path d="M96 87 Q91 91 87 98" fill="none" stroke="#e8fbff" strokeWidth="3" strokeLinecap="round" />
+              <path d="M132 48 C132 25 147 15 164 17 C185 18 195 34 192 58 L187 81 C181 96 165 102 149 93 C135 85 129 67 132 48Z" fill="url(#animeSkin)" stroke="#c8897c" strokeWidth="2"/>
+              <path d="M128 57 C119 25 141 7 165 8 C193 8 205 30 197 59 L190 72 C190 51 184 38 172 31 C160 45 145 49 132 49 L136 78 C127 72 126 65 128 57Z" fill="url(#animeHair)" stroke="#45377f" strokeWidth="2.5"/>
+              <path d="M131 43 C145 47 159 34 169 24 C176 39 188 42 197 41 L191 57 C183 47 175 47 168 44 C157 56 143 57 132 54Z" fill="url(#animeHair)"/>
+              <path d="M136 54 Q145 46 153 54 M174 53 Q183 45 191 52" fill="none" stroke="#493e83" strokeWidth="2.8" strokeLinecap="round"/>
+              <ellipse cx="146" cy="62" rx="6" ry="9" fill="#51458f"/>
+              <ellipse cx="182" cy="61" rx="6" ry="9" fill="#51458f"/>
+              <ellipse cx="148" cy="59" rx="2.2" ry="3.2" fill="#fff"/>
+              <ellipse cx="184" cy="58" rx="2.2" ry="3.2" fill="#fff"/>
+              <circle cx="149" cy="66" r="1.5" fill="#b9d7ff"/>
+              <circle cx="185" cy="65" r="1.5" fill="#b9d7ff"/>
+              <ellipse cx="137" cy="73" rx="12" ry="7" fill="url(#animeCheek)"/>
+              <ellipse cx="191" cy="72" rx="12" ry="7" fill="url(#animeCheek)"/>
+              <path d="M163 69 L160 75 L164 76" fill="none" stroke="#c9877e" strokeWidth="1.5" strokeLinecap="round"/>
+              <path d="M155 83 Q164 91 174 82" fill="none" stroke="#a9516e" strokeWidth="2.3" strokeLinecap="round"/>
+              <path d="M134 35 C142 18 161 13 178 20" fill="none" stroke="#fff0ff" strokeWidth="3.5" strokeLinecap="round" opacity=".85"/>
+              <path d="M131 30 C119 44 121 69 137 91 C124 88 114 72 116 53 C117 37 122 25 131 20Z" fill="url(#animeHair)"/>
+              <path d="M190 28 C208 42 207 70 192 91 C205 85 215 68 211 49 C208 32 201 22 190 18Z" fill="url(#animeHair)"/>
+              <path d="M196 31 L209 23 L209 39Z" fill="#f3cc77" stroke="#8c70be" strokeWidth="1.5"/>
+              <path d="M125 104 Q119 109 116 118 M184 103 Q191 108 194 116" fill="none" stroke="#e9fcff" strokeWidth="2.5" strokeLinecap="round"/>
+              <path d="M133 157 L128 164 M169 157 L174 164" stroke="#d5d9ff" strokeWidth="2" strokeLinecap="round"/>
             </g>
-            <path className="dance-spark dance-spark-one" d="M29 59 l5 11 11 5 -11 5 -5 11 -5 -11 -11 -5 11 -5z" fill="#f3bd62" />
-            <path className="dance-spark dance-spark-two" d="M207 43 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z" fill="#8d9fff" />
+            <path className="dance-spark dance-spark-one" d="M28 74 l5 11 11 5 -11 5 -5 11 -5 -11 -11 -5 11 -5z" fill="#f3bd62"/>
+            <path className="dance-spark dance-spark-two" d="M270 61 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z" fill="#8d9fff"/>
           </svg>
           <span className="win-dance-caption">You cleared the whole deck!</span>
         </div>
