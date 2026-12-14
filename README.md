@@ -4,40 +4,94 @@ A browser-playable classic card-matching game inspired by [`kubowania/memory-gam
 
 ---
 
-## Gameplay Guide
+## Gameplay Video
 
-### Objective
-Uncover and match every pair of face-down cards on the board in the fewest moves and fastest time possible.
+Watch a full Classic 4×3 playthrough—from choosing board settings on the title screen, flipping cards, handling a mismatch, clearing matched pairs, toggling **Keep Face-Up** mode, pausing the clock, and clearing the final pair to reach the victory summary:
 
-### How a Round Works
+![Memory Match Full Gameplay Walkthrough](docs/media/gameplay.gif)
 
-1. **Choose Your Setup (Title Menu)**
-   - Select a board size: **Classic 4×3** (default), **Standard 4×4**, or **Grand 6×4**.
-   - Choose how matched pairs behave: **Classic Clear** or **Keep Face-Up**.
-   - Click **Start Game** to shuffle and deal the deck using an unbiased Fisher-Yates shuffle.
+<video src="docs/media/gameplay.mp4" controls muted playsinline width="100%">
+  Your Markdown viewer does not support inline HTML5 video. You can watch or download the full 1280×800 recording at <a href="docs/media/gameplay.mp4">docs/media/gameplay.mp4</a>.
+</video>
 
-2. **Start the Clock**
-   - The round timer stays at `00:00` until you flip your very first card.
-   - Pausing the game (`P` or **Pause**) or opening the **Rules** modal automatically pauses the clock. When paused, cards are hidden behind an overlay so you cannot study the board while the timer is stopped.
+> **Full HD recording:** [`docs/media/gameplay.mp4`](docs/media/gameplay.mp4) (1280×800 H.264) · **Inline animated preview:** [`docs/media/gameplay.gif`](docs/media/gameplay.gif)
 
-3. **Take a Turn (Flip Two Cards)**
-   - Click (or focus and press `Enter`/`Space` on) any face-down card to reveal its illustration and title.
-   - Select a second face-down card to check for a match.
-   - **Same-Card Guard**: Clicking the same face-up card twice will not count as a move; an inline status message reminds you to pick a different card.
+---
 
-4. **Match vs. Mismatch**
-   - **Match**:
-     - You earn **+1 point**, your **Moves** counter increments by 1, and your **Streak** increases.
-     - Both cards play a celebratory match chime (rising in pitch as your streak grows) and lock in as matched.
-     - In **Classic Clear** mode, matched cards briefly celebrate and then clear into recessed labeled slots—faithful to the original `kubowania/memory-game` cleared-tile behavior.
-     - In **Keep Face-Up** mode, matched pairs remain face-up on the board with a green checkmark badge.
-   - **Mismatch**:
-     - Your **Moves** counter increments by 1 and your current **Streak** resets to `0`.
-     - Both cards briefly shake with an `×` indicator and an inline notice (*"Sorry, try again."*), giving you a moment to memorize their positions before flipping back face-down.
+## Visual Gameplay Walkthrough
 
-5. **Win Condition & Round Summary**
-   - Matching the final pair immediately stops the clock and plays a victory chord.
-   - The **Victory Summary** displays your final **Time**, **Moves**, **Accuracy**, and **Best Streak**, highlights any **New Personal Best**, and lets you start another round immediately with **Play Again** or switch modes with **Change Mode**.
+### 1. Title Menu & Deck Setup
+
+![Title Menu and Classic Six-Pair Deck](docs/media/01-title-menu.png)
+
+Before dealing, the title screen lets you configure your session and inspect the classic six-pair diner deck (**Fries**, **Cheeseburger**, **Hotdog**, **Ice Cream**, **Milkshake**, and **Pizza**):
+- **Board Size**: Choose between **Classic 4×3** (12 cards / 6 pairs), **Standard 4×4** (16 cards / 8 pairs), or **Grand 6×4** (24 cards / 12 pairs).
+- **Matched Pairs Style**: Choose **Classic Clear** (matched pairs clear into recessed slots, faithful to the original `kubowania/memory-game` tile-clearing behavior) or **Keep Face-Up** (matched cards stay visible on the board).
+- **Personal Bests**: Your **Best Time**, **Fewest Moves**, and **Wins** for the selected board size are displayed alongside the **Start Game** button and saved locally in `localStorage`.
+
+---
+
+### 2. Fresh Deal & Ready State
+
+![Freshly Dealt 4x3 Card Board](docs/media/02-fresh-deal.png)
+
+Clicking **Start Game** (or **New Deal** / pressing `R`) shuffles the deck using an unbiased Fisher-Yates shuffle and lays every card face-down on the board:
+- The HUD at the top tracks **Score**, **Moves**, **Accuracy**, and **Time**, plus quick controls for **Clear Matched / Keep Face-Up**, **Pause**, and **Sound**.
+- The timer stays at `00:00` until you flip your very first card, giving you a calm start before the clock begins.
+
+---
+
+### 3. Flipping Cards & Mismatch Feedback
+
+![Two Non-Matching Cards Flipped with Inline Feedback](docs/media/03-mismatch-feedback.png)
+
+Each turn consists of flipping two face-down cards:
+- Clicking a card flips it in smooth 3D to reveal its index (`01`–`12`), artwork, and item label.
+- If the two cards do **not** match (such as **Pizza** and **Milkshake** above), **Moves** increments by `1`, any active streak resets to `0`, and both cards shake gently with a red `×` badge while the inline status bar announces *"Sorry, try again."*
+- After a short pause (`680ms`) so you can memorize their positions, both cards automatically flip back face-down.
+- **Same-Card Guard**: Clicking the same face-up card twice does not spend a move; the status bar gently prompts you to pick a different card.
+
+---
+
+### 4. Matching Pairs — Classic Clear Mode
+
+![Mid-Game Board in Classic Clear Mode](docs/media/04-match-and-cleared-slots.png)
+
+When two flipped cards match:
+- **Score** increases by `+1`, a pitch-ascending Web Audio match chime plays, and the status bar confirms the matched pair (for example, *"You found a match — Hotdog! · +1 point"*).
+- In **Classic Clear** mode, matched pairs briefly celebrate and then clear into recessed dashed slots labeled with a checkmark and item name—keeping focus squarely on the remaining face-down cards.
+- Matching two or more pairs in a row activates a live **Streak** indicator (`Streak ×2`, `×3`, etc.) in the HUD.
+
+---
+
+### 5. Matching Pairs — Keep Face-Up Mode
+
+![Mid-Game Board in Keep Face-Up Mode](docs/media/05-keep-face-up-mode.png)
+
+You can switch between **Classic Clear** and **Keep Face-Up** at any time—even mid-game—using the HUD toggle button:
+- In **Keep Face-Up** mode, matched cards stay revealed on the board with an emerald checkmark badge in the top-right corner so you can see the entire diner spread come together as you play.
+
+---
+
+### 6. Pausing the Game
+
+![Pause Overlay Hiding Active Board](docs/media/06-pause-overlay.png)
+
+Clicking **Pause** or pressing `P` immediately freezes the round timer and blurs/hides the board behind the **Game Paused** modal so cards cannot be studied while the clock is stopped. From here you can:
+- **Resume Game** (or press `P` / `Escape`) to continue right where you left off.
+- Start a **New Deal** with a freshly shuffled board.
+- Return to the **Title Menu** to change board size or check saved records.
+
+---
+
+### 7. Clearing the Board & Victory Summary
+
+![Victory Summary Dialog with Stats and Personal Best](docs/media/07-victory-summary.png)
+
+Matching the final pair stops the clock immediately, plays a victory chord, and opens the **Victory Summary**:
+- Celebrates clearing the deck with a final breakdown of **Time**, **Moves**, **Accuracy**, and **Best Streak**.
+- Flags any new **Best** time or fewest-moves milestone and updates your saved **Mode Record**.
+- Lets you jump straight into another round with **Play Again** (no page reload) or pick a larger grid via **Change Mode**.
 
 ---
 
@@ -109,6 +163,17 @@ npm run build
 ### Project Structure
 
 ```text
+docs/
+└── media/
+    ├── gameplay.mp4                    # Full 1280×800 H.264 gameplay recording
+    ├── gameplay.gif                    # Animated inline walkthrough preview
+    ├── 01-title-menu.png               # Title menu & deck showcase
+    ├── 02-fresh-deal.png               # Freshly dealt 4×3 board
+    ├── 03-mismatch-feedback.png        # Mismatch shake & inline notice
+    ├── 04-match-and-cleared-slots.png  # Classic Clear mid-game board
+    ├── 05-keep-face-up-mode.png        # Keep Face-Up mid-game board
+    ├── 06-pause-overlay.png            # Pause screen hiding active cards
+    └── 07-victory-summary.png          # Victory summary & personal bests
 src/
 ├── App.tsx                 # Game state machine, match logic, timer, keyboard shortcuts
 ├── types.ts                # Core TypeScript types for modes, cards, notices, and records
