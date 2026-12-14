@@ -1,0 +1,6 @@
+{
+  "name": "Memory Match — Classic Tabletop Card Game",
+  "description": "Play the classic browser memory matching game inspired by kubowania/memory-game with illustrated diner cards, smooth 3D flips, sound effects, and local best-score tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
