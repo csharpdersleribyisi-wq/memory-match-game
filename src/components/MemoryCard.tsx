@@ -68,13 +68,15 @@ export function MemoryCard({
       aria-pressed={showFaceUp}
       onClick={() => onSelect(index)}
       onKeyDown={(e) => onKeyDown?.(e, index)}
+      style={{ perspective: '1100px' }}
       className={`card-scene group relative aspect-[5/6] w-full rounded-xl text-left select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E4430] ${
         card.isMatched
           ? 'cursor-default'
-          : 'cursor-pointer hover:-translate-y-0.5 active:translate-y-0 transition-transform duration-150'
+          : 'cursor-pointer hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] transition-transform duration-200'
       }`}
     >
       <div
+        style={{ transition: 'transform 420ms cubic-bezier(0.2, 0.85, 0.25, 1)' }}
         className={`card-inner ${showFaceUp ? 'is-flipped' : ''} ${
           isMismatch ? 'is-mismatch' : ''
         } ${isJustMatched ? 'is-just-matched' : ''}`}
