@@ -39,6 +39,43 @@ export function VictoryModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
     >
       <div className="w-full max-w-md rounded-2xl bg-[#FAF6EB] p-6 sm:p-7 text-[#1C1917] shadow-2xl ring-1 ring-black/15">
+        <div className="win-dance-stage" aria-hidden="true">
+          <span className="win-dance-label">VICTORY GROOVE</span>
+          <svg className="win-dancer" viewBox="0 0 180 132" role="presentation">
+            <defs>
+              <linearGradient id="danceGlow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#9BB5FF" />
+                <stop offset="100%" stopColor="#8C65D8" />
+              </linearGradient>
+            </defs>
+            <ellipse className="dancer-shadow" cx="90" cy="116" rx="43" ry="7" />
+            <g className="dancer-body">
+              <circle cx="91" cy="25" r="13" fill="#20294B" stroke="url(#danceGlow)" strokeWidth="4" />
+              <path d="M79 43 Q91 36 103 43 L110 76 Q92 87 73 76 Z" fill="url(#danceGlow)" stroke="#5366B9" strokeWidth="2" />
+              <g className="dancer-arm dancer-arm-left">
+                <path d="M79 48 Q58 38 48 20" fill="none" stroke="#20294B" strokeWidth="9" strokeLinecap="round" />
+                <path d="M48 20 L36 12" fill="none" stroke="#20294B" strokeWidth="8" strokeLinecap="round" />
+                <circle cx="34" cy="10" r="6" fill="#F0B58C" />
+              </g>
+              <g className="dancer-arm dancer-arm-right">
+                <path d="M103 48 Q126 36 137 17" fill="none" stroke="#20294B" strokeWidth="9" strokeLinecap="round" />
+                <path d="M137 17 L150 10" fill="none" stroke="#20294B" strokeWidth="8" strokeLinecap="round" />
+                <circle cx="153" cy="8" r="6" fill="#F0B58C" />
+              </g>
+              <g className="dancer-leg dancer-leg-left">
+                <path d="M82 77 Q66 91 51 103 L37 105" fill="none" stroke="#20294B" strokeWidth="11" strokeLinecap="round" />
+                <path d="M37 105 L24 101" fill="none" stroke="#8C65D8" strokeWidth="9" strokeLinecap="round" />
+              </g>
+              <g className="dancer-leg dancer-leg-right">
+                <path d="M101 77 Q119 91 130 100 L145 92" fill="none" stroke="#20294B" strokeWidth="11" strokeLinecap="round" />
+                <path d="M145 92 L158 94" fill="none" stroke="#8C65D8" strokeWidth="9" strokeLinecap="round" />
+              </g>
+            </g>
+            <path className="dance-spark dance-spark-one" d="M22 48 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z" fill="#F3BD62" />
+            <path className="dance-spark dance-spark-two" d="M151 48 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#8D9FFF" />
+          </svg>
+          <span className="win-dance-caption">You cleared the whole deck!</span>
+        </div>
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <p className="text-xs font-semibold text-[#0F5132]">
