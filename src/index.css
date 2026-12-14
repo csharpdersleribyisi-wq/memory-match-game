@@ -603,7 +603,7 @@ body {
 .win-dance-stage {
   position: relative;
   display: flex;
-  min-height: 10.5rem;
+  min-height: 12.5rem;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -655,8 +655,8 @@ body {
 .win-dancer {
   position: relative;
   z-index: 1;
-  width: min(12rem, 58%);
-  height: 7rem;
+  width: min(17rem, 76%);
+  height: 9.5rem;
   overflow: visible;
 }
 
@@ -811,4 +811,25 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .anime-ponytail { animation: none; }
+}
+
+
+/* More lifelike scale and depth for the victory character illustration. */
+.win-dance-stage {
+  min-height: 13rem;
+  background:
+    radial-gradient(ellipse at 50% 75%, rgba(131, 111, 225, 0.27), transparent 58%),
+    radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0.8), transparent 68%),
+    linear-gradient(135deg, #e5eaff, #f2edff 58%, #e5e4fb);
+}
+
+.win-dancer {
+  width: min(18rem, 82%);
+  height: 10rem;
+  filter: drop-shadow(0 8px 9px rgba(61, 55, 125, 0.16));
+}
+
+@media (max-width: 420px) {
+  .win-dance-stage { min-height: 11.5rem; }
+  .win-dancer { height: 8.5rem; }
 }
