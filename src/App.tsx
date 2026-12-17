@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Eye, EyeOff, Pause, RotateCcw, Volume2, VolumeX, X, Info } from 'lucide-react';
+import { Check, Eye, EyeOff, Pause, RotateCcw, Volume2, VolumeX, X, Info, Flame } from 'lucide-react';
 import type {
   BoardMode,
   DeckCard,
@@ -24,6 +24,10 @@ import { PauseModal, RulesModal, VictoryModal } from './components/Modals';
 
 const MISMATCH_FLIP_DELAY_MS = 680;
 const MATCH_SETTLE_DELAY_MS = 440;
+const BASE_PAIR_POINTS = 100;
+const MAX_COMBO_MULTIPLIER = 5;
+const COMBO_WINDOW_MS = 6500;
+const COMBO_TICK_MS = 50;
 
 export default function App() {
   const initialPrefs = useRef(loadPreferences()).current;
@@ -41,13 +45,19 @@ export default function App() {
   const [justMatchedIndices, setJustMatchedIndices] = useState<number[]>([]);
   const [isChecking, setIsChecking] = useState(false);
 
-  const [score, setScore] = useState(0);
+  const [matchedPairs, setMatchedPairs] = useState(0);
+  const [points, setPoints] = useState(0);
+  const [comboBonusPoints, setComboBonusPoints] = useState(0);
   const [moves, setMoves] = useState(0);
   const [streak, setStreak] = useState(0);
   const [bestRunStreak, setBestRunStreak] = useState(0);
+  const [comboCount, setComboCount] = useState(0);
+  const [comboRemainingMs, setComboRemainingMs] = useState(0);
+  const [bestCombo, setBestCombo] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [timerStarted, setTimerStarted] = useState(false);
 
+  const [isNewBestScore, setIsNewBestScore] = useState(false);
   const [isNewBestTime, setIsNewBestTime] = useState(false);
   const [isNewFewestMoves, setIsNewFewestMoves] = useState(false);
   const [showRules, setShowRules] = useState(false);
@@ -78,13 +88,45 @@ export default function App() {
 
   // Game clock — runs only while actively playing, after first card flip, before victory, and while Rules modal is closed
   useEffect(() => {
-    const isBoardCleared = score >= BOARD_MODES[mode].pairs;
+    const isBoardCleared = matchedPairs >= BOARD_MODES[mode].pairs;
     if (gameState !== 'PLAYING' || !timerStarted || showRules || isBoardCleared) return;
     const interval = window.setInterval(() => {
       setElapsedSeconds((prev) => prev + 1);
     }, 1000);
     return () => window.clearInterval(interval);
-  }, [gameState, timerStarted, showRules, score, mode]);
+  }, [gameState, timerStarted, showRules, matchedPairs, mode]);
+
+  // Progressive combo countdown — pauses automatically during Pause, Rules modal, and card-settle locks
+  const isComboRunning = comboRemainingMs > 0;
+  useEffect(() => {
+    const isBoardCleared = matchedPairs >= BOARD_MODES[mode].pairs;
+    if (
+      gameState !== 'PLAYING' ||
+      showRules ||
+      isChecking ||
+      !isComboRunning ||
+      isBoardCleared
+    ) {
+      return;
+    }
+
+    let lastTick = Date.now();
+    const interval = window.setInterval(() => {
+      const now = Date.now();
+      const delta = now - lastTick;
+      lastTick = now;
+      setComboRemainingMs((prev) => Math.max(0, prev - delta));
+    }, COMBO_TICK_MS);
+
+    return () => window.clearInterval(interval);
+  }, [gameState, showRules, isChecking, isComboRunning, matchedPairs, mode]);
+
+  // Reset combo count cleanly whenever the combo window expires
+  useEffect(() => {
+    if (comboRemainingMs === 0 && comboCount !== 0) {
+      setComboCount(0);
+    }
+  }, [comboRemainingMs, comboCount]);
 
   const pushNotice = useCallback((message: string, tone: TableNotice['tone'], detail?: string) => {
     setNotice({ id: Date.now() + Math.random(), message, tone, detail });
@@ -99,12 +141,18 @@ export default function App() {
       setMismatchIndices([]);
       setJustMatchedIndices([]);
       setIsChecking(false);
-      setScore(0);
+      setMatchedPairs(0);
+      setPoints(0);
+      setComboBonusPoints(0);
       setMoves(0);
       setStreak(0);
       setBestRunStreak(0);
+      setComboCount(0);
+      setComboRemainingMs(0);
+      setBestCombo(0);
       setElapsedSeconds(0);
       setTimerStarted(false);
+      setIsNewBestScore(false);
       setIsNewBestTime(false);
       setIsNewFewestMoves(false);
       setGameState('PLAYING');
@@ -131,6 +179,8 @@ export default function App() {
     setFlippedIndices([]);
     setMismatchIndices([]);
     setJustMatchedIndices([]);
+    setComboRemainingMs(0);
+    setComboCount(0);
     setGameState('TITLE_MENU');
   }, [clearPendingTimers]);
 
@@ -142,7 +192,7 @@ export default function App() {
     });
   }, []);
 
-  // Core card-flip & match check (faithful to kubowania/memory-game without blocking window.alert)
+  // Core card-flip & match check with progressive combo scoring
   const handleCardSelect = useCallback(
     (index: number) => {
       if (gameState !== 'PLAYING' || isChecking) return;
@@ -178,15 +228,29 @@ export default function App() {
       setMoves(nextMoves);
 
       if (firstCard.cardId === secondCard.cardId) {
-        // MATCH!
-        const nextScore = score + 1;
+        // MATCH — compute progressive combo multiplier if previous combo timer is still active
+        const activeCombo = comboRemainingMs > 0 ? comboCount : 0;
+        const nextComboCount = activeCombo + 1;
+        const appliedMultiplier = Math.min(nextComboCount, MAX_COMBO_MULTIPLIER);
+        const earnedPoints = BASE_PAIR_POINTS * appliedMultiplier;
+        const bonusPoints = earnedPoints - BASE_PAIR_POINTS;
+
+        const nextMatchedPairs = matchedPairs + 1;
+        const nextPoints = points + earnedPoints;
+        const nextComboBonusPoints = comboBonusPoints + bonusPoints;
         const nextStreak = streak + 1;
         const nextBestStreak = Math.max(bestRunStreak, nextStreak);
+        const nextBestCombo = Math.max(bestCombo, appliedMultiplier);
         const totalPairs = BOARD_MODES[mode].pairs;
 
-        setScore(nextScore);
+        setMatchedPairs(nextMatchedPairs);
+        setPoints(nextPoints);
+        setComboBonusPoints(nextComboBonusPoints);
         setStreak(nextStreak);
         setBestRunStreak(nextBestStreak);
+        setComboCount(nextComboCount);
+        setBestCombo(nextBestCombo);
+        setComboRemainingMs(nextMatchedPairs >= totalPairs ? 0 : COMBO_WINDOW_MS);
         setJustMatchedIndices([firstIdx, secondIdx]);
         setDeck((prev) =>
           prev.map((item, idx) =>
@@ -194,18 +258,30 @@ export default function App() {
           )
         );
 
-        tabletopAudio.playMatch(nextStreak);
+        tabletopAudio.playMatch(Math.max(nextStreak, appliedMultiplier));
 
-        if (nextScore >= totalPairs) {
-          pushNotice('Congratulations! You found them all!', 'win');
-          const { updated, isNewBestTime: bestT, isNewFewestMoves: bestM } = updateRecordForWin(
+        if (nextMatchedPairs >= totalPairs) {
+          pushNotice(
+            `Congratulations! You found them all! · ${nextPoints.toLocaleString()} pts`,
+            'win',
+            bonusPoints > 0 ? `${appliedMultiplier}× Final Combo (+${earnedPoints} pts)` : undefined
+          );
+          const {
+            updated,
+            isNewBestScore: bestS,
+            isNewBestTime: bestT,
+            isNewFewestMoves: bestM,
+          } = updateRecordForWin(
             records,
             mode,
+            nextPoints,
             elapsedSeconds,
             nextMoves,
-            nextBestStreak
+            nextBestStreak,
+            nextBestCombo
           );
           setRecords(updated);
+          setIsNewBestScore(bestS);
           setIsNewBestTime(bestT);
           setIsNewFewestMoves(bestM);
 
@@ -218,11 +294,12 @@ export default function App() {
           }, 520);
           pendingTimersRef.current.push(winTimer);
         } else {
-          pushNotice(
-            `You found a match — ${firstCard.name}!`,
-            'match',
-            nextStreak >= 2 ? `+1 · ${nextStreak} in a row` : '+1 point'
-          );
+          const detailText =
+            appliedMultiplier >= 2
+              ? `+${earnedPoints} pts (${appliedMultiplier}× Combo · +${bonusPoints} bonus)`
+              : `+${earnedPoints} pts · Match within ${(COMBO_WINDOW_MS / 1000).toFixed(1)}s for 2×`;
+          pushNotice(`You found a match — ${firstCard.name}!`, 'match', detailText);
+
           const settleTimer = window.setTimeout(() => {
             setFlippedIndices([]);
             setJustMatchedIndices([]);
@@ -231,10 +308,17 @@ export default function App() {
           pendingTimersRef.current.push(settleTimer);
         }
       } else {
-        // MISMATCH
+        // MISMATCH — break active streak & combo multiplier
+        const hadActiveCombo = comboCount >= 1 && comboRemainingMs > 0;
         setStreak(0);
+        setComboCount(0);
+        setComboRemainingMs(0);
         setMismatchIndices([firstIdx, secondIdx]);
-        pushNotice('Sorry, try again.', 'miss', `${firstCard.name} and ${secondCard.name} don't match`);
+        pushNotice(
+          'Sorry, try again.',
+          'miss',
+          `${firstCard.name} and ${secondCard.name} don't match${hadActiveCombo ? ' · Combo reset' : ''}`
+        );
 
         const soundTimer = window.setTimeout(() => {
           tabletopAudio.playMismatch();
@@ -248,17 +332,22 @@ export default function App() {
       }
     },
     [
+      bestCombo,
       bestRunStreak,
+      comboBonusPoints,
+      comboCount,
+      comboRemainingMs,
       deck,
       elapsedSeconds,
       flippedIndices,
       gameState,
       isChecking,
+      matchedPairs,
       mode,
       moves,
+      points,
       pushNotice,
       records,
-      score,
       streak,
       timerStarted,
     ]
@@ -327,7 +416,25 @@ export default function App() {
 
   const activeModeCfg = BOARD_MODES[mode];
   const currentRecord = records[mode];
-  const accuracy = moves > 0 ? Math.round((score / moves) * 100) : 100;
+  const accuracy = moves > 0 ? Math.round((matchedPairs / moves) * 100) : 100;
+
+  const isComboActive =
+    comboRemainingMs > 0 && comboCount > 0 && matchedPairs < activeModeCfg.pairs;
+  const currentMultiplier = isComboActive ? Math.min(comboCount, MAX_COMBO_MULTIPLIER) : 1;
+  const nextMultiplier = isComboActive
+    ? Math.min(comboCount + 1, MAX_COMBO_MULTIPLIER)
+    : 1;
+  const nextMatchPoints = BASE_PAIR_POINTS * nextMultiplier;
+  const comboProgress = isComboActive ? Math.max(0, Math.min(1, comboRemainingMs / COMBO_WINDOW_MS)) : 0;
+
+  const comboBarColor =
+    nextMultiplier >= 5
+      ? 'bg-emerald-400'
+      : nextMultiplier === 4
+        ? 'bg-amber-400'
+        : nextMultiplier === 3
+          ? 'bg-violet-400'
+          : 'bg-sky-400';
 
   const gridColsClass =
     mode === 'classic'
@@ -358,110 +465,170 @@ export default function App() {
         />
       ) : (
         <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-4 py-5 sm:px-6 sm:py-7">
-          {/* Tabletop HUD Strip — clean unboxed tabular metrics + compact functional controls */}
+          {/* Tabletop HUD Strip — clean unboxed tabular metrics + compact functional controls + combo bar */}
           <section
             aria-label="Game status and controls"
-            className="flex w-full max-w-[920px] flex-col gap-3 border-b border-white/12 pb-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex w-full max-w-[920px] flex-col gap-3 border-b border-white/12 pb-4"
           >
-            {/* Unboxed Metadata Metrics with typographic separators */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-mono tabular-nums text-[#D8EAE1]">
-              <span>
-                Score{' '}
-                <strong className="text-[#FAF6EB] font-semibold">
-                  {score}/{activeModeCfg.pairs}
-                </strong>
-              </span>
-              <span aria-hidden="true" className="text-white/25">
-                ·
-              </span>
-              <span>
-                Moves <strong className="text-[#FAF6EB] font-semibold">{moves}</strong>
-              </span>
-              <span aria-hidden="true" className="text-white/25">
-                ·
-              </span>
-              <span>
-                Accuracy{' '}
-                <strong className="text-[#FAF6EB] font-semibold">
-                  {moves > 0 ? `${accuracy}%` : '--'}
-                </strong>
-              </span>
-              <span aria-hidden="true" className="text-white/25">
-                ·
-              </span>
-              <span>
-                Time{' '}
-                <strong className="text-[#FAF6EB] font-semibold">
-                  {formatDuration(elapsedSeconds)}
-                </strong>
-              </span>
-              {streak >= 2 && (
-                <>
-                  <span aria-hidden="true" className="text-white/25">
-                    ·
-                  </span>
-                  <span className="font-semibold text-[#FBBF24]">
-                    Streak ×{streak}
-                  </span>
-                </>
-              )}
-              {currentRecord.bestTimeSeconds !== null && (
-                <>
-                  <span aria-hidden="true" className="hidden md:inline text-white/25">
-                    ·
-                  </span>
-                  <span className="hidden md:inline text-[#C8DFD4]/75">
-                    Best {formatDuration(currentRecord.bestTimeSeconds)}
-                  </span>
-                </>
-              )}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              {/* Unboxed Metadata Metrics with typographic separators */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-mono tabular-nums text-[#D8EAE1]">
+                <span>
+                  Score{' '}
+                  <strong className="text-[#FAF6EB] font-semibold">
+                    {points.toLocaleString()}
+                  </strong>
+                </span>
+                <span aria-hidden="true" className="text-white/25">
+                  ·
+                </span>
+                <span>
+                  Pairs{' '}
+                  <strong className="text-[#FAF6EB] font-semibold">
+                    {matchedPairs}/{activeModeCfg.pairs}
+                  </strong>
+                </span>
+                <span aria-hidden="true" className="text-white/25">
+                  ·
+                </span>
+                <span>
+                  Moves <strong className="text-[#FAF6EB] font-semibold">{moves}</strong>
+                </span>
+                <span aria-hidden="true" className="text-white/25">
+                  ·
+                </span>
+                <span>
+                  Accuracy{' '}
+                  <strong className="text-[#FAF6EB] font-semibold">
+                    {moves > 0 ? `${accuracy}%` : '--'}
+                  </strong>
+                </span>
+                <span aria-hidden="true" className="text-white/25">
+                  ·
+                </span>
+                <span>
+                  Time{' '}
+                  <strong className="text-[#FAF6EB] font-semibold">
+                    {formatDuration(elapsedSeconds)}
+                  </strong>
+                </span>
+                {currentRecord.bestScore !== null && (
+                  <>
+                    <span aria-hidden="true" className="hidden md:inline text-white/25">
+                      ·
+                    </span>
+                    <span className="hidden md:inline text-[#C8DFD4]/75">
+                      Best {currentRecord.bestScore.toLocaleString()}
+                    </span>
+                  </>
+                )}
+              </div>
+
+              {/* Functional Tabletop Toolbar Controls */}
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMatchedStyle((prev) => (prev === 'clear' ? 'keep' : 'clear'))
+                  }
+                  title={
+                    matchedStyle === 'clear'
+                      ? 'Matched cards clear to recessed slots — click to keep face-up'
+                      : 'Matched cards stay face-up — click to clear slots'
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-black/22 px-3 py-1.5 text-xs font-medium text-[#D8EAE1] ring-1 ring-white/12 hover:bg-black/35 hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                >
+                  {matchedStyle === 'clear' ? (
+                    <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {matchedStyle === 'clear' ? 'Clear Matched' : 'Keep Face-Up'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleTogglePause}
+                  aria-label="Pause game"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-black/22 px-3 py-1.5 text-xs font-medium text-[#D8EAE1] ring-1 ring-white/12 hover:bg-black/35 hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                >
+                  <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                  Pause
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSoundEnabled((prev) => !prev)}
+                  aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+                  aria-pressed={soundEnabled}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-black/22 text-[#D8EAE1] ring-1 ring-white/12 hover:bg-black/35 hover:text-white transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                >
+                  {soundEnabled ? (
+                    <Volume2 className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <VolumeX className="h-4 w-4 text-[#C8DFD4]/55" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
 
-            {/* Functional Tabletop Toolbar Controls */}
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() =>
-                  setMatchedStyle((prev) => (prev === 'clear' ? 'keep' : 'clear'))
-                }
-                title={
-                  matchedStyle === 'clear'
-                    ? 'Matched cards clear to recessed slots — click to keep face-up'
-                    : 'Matched cards stay face-up — click to clear slots'
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-black/22 px-3 py-1.5 text-xs font-medium text-[#D8EAE1] ring-1 ring-white/12 hover:bg-black/35 hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+            {/* Progressive Combo Multiplier Bar */}
+            <div className="flex flex-col gap-1.5 border-t border-white/10 pt-2.5">
+              <div className="flex items-center justify-between gap-3 text-xs font-mono tabular-nums">
+                <span className="inline-flex items-center gap-1.5 text-[#D8EAE1]/90">
+                  <Flame
+                    className={`h-3.5 w-3.5 shrink-0 ${
+                      isComboActive ? 'text-amber-300' : 'text-white/35'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  {isComboActive ? (
+                    <span>
+                      <strong className="font-semibold text-white">
+                        {currentMultiplier >= MAX_COMBO_MULTIPLIER
+                          ? `${MAX_COMBO_MULTIPLIER}× Max Combo`
+                          : currentMultiplier >= 2
+                            ? `${currentMultiplier}× Combo`
+                            : 'Combo Active'}
+                      </strong>{' '}
+                      <span className="text-[#C8DFD4]/80">
+                        · Next match{' '}
+                        <strong className="text-amber-200">{nextMultiplier}×</strong> (+
+                        {nextMatchPoints} pts)
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="text-[#C8DFD4]/75">
+                      Combo <strong className="text-[#FAF6EB]">1×</strong> · Match
+                      consecutive pairs within {(COMBO_WINDOW_MS / 1000).toFixed(1)}s for up to{' '}
+                      {MAX_COMBO_MULTIPLIER}× points
+                      {comboBonusPoints > 0
+                        ? ` · +${comboBonusPoints.toLocaleString()} bonus earned`
+                        : ''}
+                    </span>
+                  )}
+                </span>
+                <span
+                  className={`shrink-0 font-semibold ${
+                    isComboActive ? 'text-amber-200' : 'text-[#C8DFD4]/60'
+                  }`}
+                >
+                  {isComboActive ? `${(comboRemainingMs / 1000).toFixed(1)}s` : '1× Ready'}
+                </span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="Combo multiplier timer"
+                aria-valuemin={0}
+                aria-valuemax={COMBO_WINDOW_MS}
+                aria-valuenow={Math.round(comboRemainingMs)}
+                className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"
               >
-                {matchedStyle === 'clear' ? (
-                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                {matchedStyle === 'clear' ? 'Clear Matched' : 'Keep Face-Up'}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleTogglePause}
-                aria-label="Pause game"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-black/22 px-3 py-1.5 text-xs font-medium text-[#D8EAE1] ring-1 ring-white/12 hover:bg-black/35 hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
-              >
-                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                Pause
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSoundEnabled((prev) => !prev)}
-                aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
-                aria-pressed={soundEnabled}
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-black/22 text-[#D8EAE1] ring-1 ring-white/12 hover:bg-black/35 hover:text-white transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
-              >
-                {soundEnabled ? (
-                  <Volume2 className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <VolumeX className="h-4 w-4 text-[#C8DFD4]/55" aria-hidden="true" />
-                )}
-              </button>
+                <div
+                  style={{ transform: `scaleX(${comboProgress})` }}
+                  className={`h-full w-full origin-left rounded-full transition-transform duration-75 ease-linear ${comboBarColor}`}
+                />
+              </div>
             </div>
           </section>
 
@@ -555,8 +722,8 @@ export default function App() {
           {/* Quiet Tabletop Footer Row */}
           <div className="mt-6 flex w-full max-w-[920px] flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4 text-xs text-[#C8DFD4]/70">
             <span>
-              {activeModeCfg.label} · {activeModeCfg.pairs - score}{' '}
-              {activeModeCfg.pairs - score === 1 ? 'pair' : 'pairs'} remaining
+              {activeModeCfg.label} · {activeModeCfg.pairs - matchedPairs}{' '}
+              {activeModeCfg.pairs - matchedPairs === 1 ? 'pair' : 'pairs'} remaining
             </span>
             <div className="flex items-center gap-5">
               <button
@@ -583,8 +750,9 @@ export default function App() {
       {gameState === 'PAUSED' && (
         <PauseModal
           elapsedSeconds={elapsedSeconds}
-          score={score}
+          matchedPairs={matchedPairs}
           totalPairs={activeModeCfg.pairs}
+          points={points}
           moves={moves}
           onResume={() => setGameState('PLAYING')}
           onRestart={() => startNewDeal(mode)}
@@ -595,10 +763,14 @@ export default function App() {
       {gameState === 'ROUND_SUMMARY' && (
         <VictoryModal
           mode={mode}
-          score={score}
+          matchedPairs={matchedPairs}
+          points={points}
+          comboBonusPoints={comboBonusPoints}
           moves={moves}
           elapsedSeconds={elapsedSeconds}
           bestStreak={bestRunStreak}
+          bestCombo={bestCombo}
+          isNewBestScore={isNewBestScore}
           isNewBestTime={isNewBestTime}
           isNewFewestMoves={isNewFewestMoves}
           record={currentRecord}

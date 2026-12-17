@@ -44,10 +44,12 @@ export interface TableNotice {
 }
 
 export interface ModeRecord {
+  bestScore: number | null;
   bestTimeSeconds: number | null;
   fewestMoves: number | null;
   gamesWon: number;
   bestStreak: number;
+  bestCombo: number;
 }
 
 export type RecordsByMode = Record<BoardMode, ModeRecord>;

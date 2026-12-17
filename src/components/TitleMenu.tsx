@@ -138,6 +138,7 @@ export function TitleMenu({
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-3 text-xs text-slate-400">
             <span className="font-semibold uppercase tracking-wider text-slate-500">Your {activeMode.label} record</span>
+            <span>Best score <strong className="ml-1 font-mono text-slate-200">{modeRecord.bestScore !== null ? modeRecord.bestScore.toLocaleString() : '--'}</strong></span>
             <span>Best time <strong className="ml-1 font-mono text-slate-200">{modeRecord.bestTimeSeconds !== null ? formatDuration(modeRecord.bestTimeSeconds) : '--:--'}</strong></span>
             <span>Fewest moves <strong className="ml-1 font-mono text-slate-200">{modeRecord.fewestMoves ?? '--'}</strong></span>
             <span>Wins <strong className="ml-1 font-mono text-slate-200">{modeRecord.gamesWon}</strong></span>
@@ -189,8 +190,8 @@ export function TitleMenu({
             </div>
             <div className="rounded-xl border border-white/10 bg-[#0b1228]/75 p-3">
               <span className="mb-2 flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-300/15 text-xs font-bold text-indigo-200">2</span>
-              <h3 className="text-xs font-bold text-white">Find a matching pair</h3>
-              <p className="mt-1 text-[11px] leading-4 text-slate-300">Same picture? It stays matched and scores a point.</p>
+              <h3 className="text-xs font-bold text-white">Chain fast combos</h3>
+              <p className="mt-1 text-[11px] leading-4 text-slate-300">Match pairs before the 6.5s timer expires to boost multipliers up to 5×.</p>
             </div>
             <div className="rounded-xl border border-white/10 bg-[#0b1228]/75 p-3">
               <span className="mb-2 flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-300/15 text-xs font-bold text-indigo-200">3</span>

@@ -5,10 +5,14 @@ import { formatDuration } from '../utils/storage';
 
 interface VictoryModalProps {
   mode: BoardMode;
-  score: number;
+  matchedPairs: number;
+  points: number;
+  comboBonusPoints: number;
   moves: number;
   elapsedSeconds: number;
   bestStreak: number;
+  bestCombo: number;
+  isNewBestScore: boolean;
   isNewBestTime: boolean;
   isNewFewestMoves: boolean;
   record: ModeRecord;
@@ -18,17 +22,21 @@ interface VictoryModalProps {
 
 export function VictoryModal({
   mode,
-  score,
+  matchedPairs,
+  points,
+  comboBonusPoints,
   moves,
   elapsedSeconds,
   bestStreak,
+  bestCombo,
+  isNewBestScore,
   isNewBestTime,
   isNewFewestMoves,
   record,
   onPlayAgain,
   onBackToMenu,
 }: VictoryModalProps) {
-  const accuracy = moves > 0 ? Math.round((score / moves) * 100) : 100;
+  const accuracy = moves > 0 ? Math.round((matchedPairs / moves) * 100) : 100;
   const modeConfig = BOARD_MODES[mode];
 
   return (
@@ -134,7 +142,7 @@ export function VictoryModal({
           <div className="space-y-1">
             <p className="text-xs font-semibold text-[#0F5132]">
               {modeConfig.label} Cleared
-              {isNewBestTime || isNewFewestMoves ? ' · New Personal Best' : ''}
+              {isNewBestScore || isNewBestTime || isNewFewestMoves ? ' · New Personal Best' : ''}
             </p>
             <h2
               id="victory-heading"
@@ -152,7 +160,32 @@ export function VictoryModal({
         </div>
 
         {/* Clean tabular summary metrics */}
-        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-stone-200 py-5 font-mono tabular-nums">
+        <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-stone-200 py-4 font-mono tabular-nums">
+          <div>
+            <dt className="font-sans text-xs text-stone-500">Total Score</dt>
+            <dd className="mt-0.5 text-xl font-semibold text-[#1C1917]">
+              {points.toLocaleString()}
+              {isNewBestScore && (
+                <span className="ml-1.5 font-sans text-xs font-semibold text-[#0F5132]">
+                  Best
+                </span>
+              )}
+              <span className="block font-sans text-[11px] font-normal text-stone-500">
+                {comboBonusPoints > 0
+                  ? `+${comboBonusPoints.toLocaleString()} combo bonus`
+                  : 'Base match points'}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt className="font-sans text-xs text-stone-500">Peak Combo</dt>
+            <dd className="mt-0.5 text-xl font-semibold text-[#1C1917]">
+              {bestCombo}×
+              <span className="block font-sans text-[11px] font-normal text-stone-500">
+                {bestStreak} {bestStreak === 1 ? 'pair' : 'pairs'} best streak
+              </span>
+            </dd>
+          </div>
           <div>
             <dt className="font-sans text-xs text-stone-500">Time</dt>
             <dd className="mt-0.5 text-xl font-semibold text-[#1C1917]">
@@ -173,23 +206,17 @@ export function VictoryModal({
                   Best
                 </span>
               )}
-            </dd>
-          </div>
-          <div>
-            <dt className="font-sans text-xs text-stone-500">Accuracy</dt>
-            <dd className="mt-0.5 text-xl font-semibold text-[#1C1917]">{accuracy}%</dd>
-          </div>
-          <div>
-            <dt className="font-sans text-xs text-stone-500">Best Streak</dt>
-            <dd className="mt-0.5 text-xl font-semibold text-[#1C1917]">
-              {bestStreak} {bestStreak === 1 ? 'pair' : 'pairs'}
+              <span className="block font-sans text-[11px] font-normal text-stone-500">
+                {accuracy}% accuracy
+              </span>
             </dd>
           </div>
         </dl>
 
         {/* Saved all-time line */}
         <p className="mt-4 text-xs text-stone-500 font-mono tabular-nums">
-          Mode Record: {record.bestTimeSeconds !== null ? formatDuration(record.bestTimeSeconds) : '--:--'} ·{' '}
+          Mode Record: {record.bestScore !== null ? `${record.bestScore.toLocaleString()} pts` : '--'} ·{' '}
+          {record.bestTimeSeconds !== null ? formatDuration(record.bestTimeSeconds) : '--:--'} ·{' '}
           {record.fewestMoves !== null ? `${record.fewestMoves} moves` : '--'} ·{' '}
           {record.gamesWon} {record.gamesWon === 1 ? 'win' : 'wins'}
         </p>
@@ -219,8 +246,9 @@ export function VictoryModal({
 
 interface PauseModalProps {
   elapsedSeconds: number;
-  score: number;
+  matchedPairs: number;
   totalPairs: number;
+  points: number;
   moves: number;
   onResume: () => void;
   onRestart: () => void;
@@ -229,8 +257,9 @@ interface PauseModalProps {
 
 export function PauseModal({
   elapsedSeconds,
-  score,
+  matchedPairs,
   totalPairs,
+  points,
   moves,
   onResume,
   onRestart,
@@ -251,12 +280,16 @@ export function PauseModal({
           Game Paused
         </h2>
         <p className="mt-1.5 text-sm text-stone-600">
-          Cards are hidden while the clock is stopped.
+          Cards and combo timer are paused while hidden.
         </p>
 
-        <div className="mt-4 flex items-center gap-3 border-y border-stone-200 py-3 font-mono text-xs tabular-nums text-stone-600">
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-stone-200 py-3 font-mono text-xs tabular-nums text-stone-600">
           <span>
-            Score <strong className="text-[#1C1917]">{score}/{totalPairs}</strong>
+            Score <strong className="text-[#1C1917]">{points.toLocaleString()}</strong>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            Pairs <strong className="text-[#1C1917]">{matchedPairs}/{totalPairs}</strong>
           </span>
           <span aria-hidden="true">·</span>
           <span>
@@ -339,16 +372,16 @@ export function RulesModal({ onClose }: RulesModalProps) {
             Click any face-down card to reveal its diner illustration, then pick a second card.
           </li>
           <li>
-            <strong className="text-[#1C1917]">2. Match pairs to score.</strong>{' '}
-            If both cards match, you earn +1 point and the pair locks in (clearing the slot in Classic Clear mode, or staying revealed if toggled).
+            <strong className="text-[#1C1917]">2. Chain rapid matches for combo multipliers.</strong>{' '}
+            Each pair scores 100 base points and starts a 6.5s combo timer. Match consecutive pairs before the timer expires to climb from 1× up to 5× (+500 pts per match).
           </li>
           <li>
-            <strong className="text-[#1C1917]">3. Remember mismatches.</strong>{' '}
-            If the two cards differ, they turn face-down again after a brief moment—remember where they sit for future turns.
+            <strong className="text-[#1C1917]">3. Avoid mismatches to protect your combo.</strong>{' '}
+            If two cards differ—or the combo timer runs out—your multiplier resets to 1× and mismatched cards flip back face-down.
           </li>
           <li>
             <strong className="text-[#1C1917]">4. Clear the table.</strong>{' '}
-            Match every pair to win. Your fastest time and fewest moves for each board size are saved locally in your browser.
+            Match every pair to win. Your highest score, fastest time, and fewest moves for each board size are saved locally in your browser.
           </li>
         </ol>
 
